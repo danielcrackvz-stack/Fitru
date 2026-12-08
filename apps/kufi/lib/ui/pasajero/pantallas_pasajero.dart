@@ -489,7 +489,7 @@ class PantallaPerfil extends StatelessWidget {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Simular sin conexión'),
+            title: const Text('Sin conexión'),
             subtitle: const Text('El pago se guarda y se envía después'),
             value: !estado.enLinea,
             activeThumbColor: Colors.white,
@@ -498,14 +498,14 @@ class PantallaPerfil extends StatelessWidget {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Simular lector que no responde'),
+            title: const Text('Lector que no responde'),
             value: estado.simularRechazo,
             onChanged: estado.fijarSimularRechazo,
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Tarifas'),
-            subtitle: Text(estado.tarifas.nota),
+            subtitle: const Text('Micro Bs 3,50 · trufi Bs 4,50 a Bs 6,00'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _editarTarifas(context),
           ),
@@ -585,58 +585,21 @@ class PantallaPerfil extends StatelessWidget {
   }
 
   Future<void> _editarTarifas(BuildContext context) async {
-    final estado = KufiScope.of(context);
-    final controles = {
-      for (final tarifa in estado.tarifas.tarifas)
-        tarifa.tipo: TextEditingController(
-          text: (tarifa.centavos / 100).toStringAsFixed(2).replaceAll('.', ','),
-        ),
-    };
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Tarifas por confirmar'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final entrada in controles.entries)
-              TextField(
-                controller: entrada.value,
-                decoration: InputDecoration(labelText: entrada.key.etiqueta),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [formatoMonto, largoMaximo(8)],
-              ),
-          ],
+        title: const Text('Tarifas'),
+        content: const Text(
+          'La micro cuesta Bs 3,50. El trufi va de Bs 4,50 a Bs 6,00 según los kilómetros de la línea. De 22:00 a 05:00 el trufi suma Bs 1,00.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () {
-              for (final entrada in controles.entries) {
-                final monto = validarMonto(
-                  entrada.value.text,
-                  minimoCentavos: 50,
-                  maximoCentavos: 5000,
-                  etiqueta: entrada.key.etiqueta,
-                );
-                if (!monto.esValido || monto.centavos == null) continue;
-                estado.fijarTarifa(entrada.key, monto.centavos!);
-              }
-              Navigator.pop(context);
-            },
-            child: const Text('Guardar'),
+            child: const Text('Listo'),
           ),
         ],
       ),
     );
-    for (final control in controles.values) {
-      control.dispose();
-    }
   }
 }
 

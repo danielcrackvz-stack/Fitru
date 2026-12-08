@@ -34,9 +34,11 @@ class _PantallaNfcState extends State<PantallaNfc>
   Widget build(BuildContext context) {
     final estado = KufiScope.of(context);
     final borrador = estado.borrador;
-    final monto =
-        estado.tarifas.montoDe(borrador?.tipo ?? TipoPasaje.adulto) *
-        (borrador?.pasajeros ?? 1);
+    final viaje = estado.precioDe(
+      nombre: borrador?.nombreRuta,
+      rutaId: borrador?.rutaId,
+    );
+    final monto = viaje.centavos * (borrador?.pasajeros ?? 1);
     final nfc = TransportesDePago.nfc(
       _plataformaNfc(Theme.of(context).platform),
     );
@@ -67,6 +69,10 @@ class _PantallaNfcState extends State<PantallaNfc>
               Dinero(monto).texto,
               style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800),
             ),
+            if (viaje.esNocturna) ...[
+              const SizedBox(height: 8),
+              const Chip(label: Text('Tarifa nocturna +Bs 1')),
+            ],
             const SizedBox(height: 8),
             Expanded(
               child: Center(
@@ -103,12 +109,12 @@ class _PantallaNfcState extends State<PantallaNfc>
               ),
             ),
             const Text(
-              'Acerca tu celular',
+              'Acercá tu celular',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Pon la parte de atrás de tu celular junto al lector del trufi y mantenlo quieto un segundo.',
+              'Poné la parte de atrás de tu celular junto al lector del trufi y mantenélo quieto un segundo.',
               textAlign: TextAlign.center,
               style: TextStyle(color: ColoresKufi.textoSuave),
             ),
@@ -163,7 +169,10 @@ class PantallaBle extends StatelessWidget {
     final otros = anuncios.length < 2
         ? const <AnuncioVehiculo>[]
         : anuncios.skip(1).toList();
-    final monto = estado.tarifas.montoDe(TipoPasaje.adulto);
+    final viaje = principal == null
+        ? estado.precioDe(nombre: 'Trufi')
+        : estado.precioDe(nombre: principal.nombreRuta, rutaId: principal.rutaId);
+    final monto = viaje.centavos;
     return Scaffold(
       body: Stack(
         children: [
@@ -265,7 +274,9 @@ class PantallaBle extends StatelessWidget {
                             const SizedBox(height: 12),
                             FilaDato(
                               etiqueta: 'Pasaje',
-                              valor: 'Adulto · ${Dinero(monto).texto}',
+                              valor: viaje.esNocturna
+                                  ? '${Dinero(monto).texto} · tarifa nocturna'
+                                  : Dinero(monto).texto,
                             ),
                             FilaDato(
                               etiqueta: 'Saldo después del pago',
@@ -493,11 +504,15 @@ class _PantallaConfirmarPagoState extends State<PantallaConfirmarPago> {
       return Scaffold(
         appBar: AppBar(title: const Text('Confirmar pago')),
         body: const Center(
-          child: Text('Elige un trufi en el mapa para pagar.'),
+          child: Text('Elegí un trufi para pagar.'),
         ),
       );
     }
-    final unitario = estado.tarifas.montoDe(borrador.tipo);
+    final viaje = estado.precioDe(
+      nombre: borrador.nombreRuta,
+      rutaId: borrador.rutaId,
+    );
+    final unitario = viaje.centavos;
     final total = unitario * borrador.pasajeros;
     final despues = estado.saldoSesion - total;
     return Scaffold(
@@ -531,7 +546,7 @@ class _PantallaConfirmarPagoState extends State<PantallaConfirmarPago> {
           for (final tipo in TipoPasaje.values)
             _OpcionTarifa(
               etiqueta: tipo.etiqueta,
-              monto: Dinero(estado.tarifas.montoDe(tipo)).texto,
+              monto: Dinero(viaje.centavos).texto,
               activo: borrador.tipo == tipo,
               onTap: () => setState(() => borrador.tipo = tipo),
             ),
@@ -565,6 +580,11 @@ class _PantallaConfirmarPagoState extends State<PantallaConfirmarPago> {
               ),
             ],
           ),
+          if (viaje.esNocturna)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Chip(label: Text('Tarifa nocturna +Bs 1')),
+            ),
           FilaDato(etiqueta: 'Total', valor: Dinero(total).texto),
           FilaDato(
             etiqueta: 'Saldo después del pago',
@@ -673,9 +693,11 @@ class PantallaManual extends StatelessWidget {
     final borrador = estado.borrador?.medio == 'manual'
         ? estado.borrador
         : null;
-    final monto = borrador == null
-        ? estado.tarifas.montoDe(TipoPasaje.adulto)
-        : estado.tarifas.montoDe(borrador.tipo);
+    final viaje = estado.precioDe(
+      nombre: borrador?.nombreRuta ?? 'Trufi Los Piyos Blanco',
+      rutaId: borrador?.rutaId ?? 'R069',
+    );
+    final monto = viaje.centavos;
     const tonos = [
       ColoresKufi.verde,
       ColoresKufi.verde600,
@@ -731,9 +753,7 @@ class PantallaManual extends StatelessWidget {
                       children: [
                         Expanded(child: Text(TipoPasaje.values[i].etiqueta)),
                         Text(
-                          Dinero(
-                            estado.tarifas.montoDe(TipoPasaje.values[i]),
-                          ).texto,
+                          Dinero(viaje.centavos).texto,
                         ),
                       ],
                     ),
