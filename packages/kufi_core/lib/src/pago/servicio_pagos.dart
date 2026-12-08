@@ -16,6 +16,7 @@ class SolicitudCobro {
     required this.numeroOperacion,
     this.rutaId,
     this.nombreRuta,
+    this.kmRuta,
     this.operador,
     this.sentido,
     this.vehiculoId,
@@ -34,6 +35,7 @@ class SolicitudCobro {
   final String numeroOperacion;
   final String? rutaId;
   final String? nombreRuta;
+  final double? kmRuta;
   final String? operador;
   final String? sentido;
   final String? vehiculoId;
@@ -95,7 +97,14 @@ class ServicioPagos {
     }
     final int montoUnitario;
     try {
-      montoUnitario = tarifas.montoDe(solicitud.tipoPasaje);
+      final nombre = solicitud.nombreRuta;
+      montoUnitario = nombre != null && nombre.isNotEmpty
+          ? tarifaDeLinea(
+              nombre: nombre,
+              kilometros: solicitud.kmRuta ?? 0,
+              cuando: solicitud.ahora,
+            ).centavos
+          : tarifas.montoDe(solicitud.tipoPasaje);
     } on StateError {
       return _rechazo(
           libro, tokensUsados, solicitud, MotivoRechazo.tarifaInvalida, 0);

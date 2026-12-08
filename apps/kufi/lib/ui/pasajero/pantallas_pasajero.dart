@@ -7,7 +7,6 @@ import '../../estado/modelos_app.dart';
 import '../../formato.dart';
 import '../../tema.dart';
 import '../formatos_entrada.dart';
-import '../legal/pantalla_legal.dart';
 import '../widgets.dart';
 
 class PantallaInicio extends StatelessWidget {
@@ -55,7 +54,7 @@ class PantallaInicio extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    '¡Bienvenido, $nombre!',
+                    '¡Hola, $nombre!',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -138,66 +137,35 @@ class PantallaInicio extends StatelessWidget {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => context.go('/pasajero/mapa'),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: ColoresKufi.superficie2),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.near_me, color: ColoresKufi.verde),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('¿A dónde vas?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                            Text('Abrí el mapa y marcá el destino', style: TextStyle(color: ColoresKufi.textoSuave)),
-                          ],
-                        ),
-                      ),
-                      Icon(Icons.chevron_right),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
             padding: const EdgeInsets.all(20),
             child: Row(
               children: [
                 Expanded(
                   child: _Accion(
-                    icono: Icons.volunteer_activism_outlined,
-                    texto: 'Recarga',
-                    onTap: () => context.go('/pasajero/recarga'),
+                    icono: Icons.add_card,
+                    texto: 'Recargar',
+                    onTap: () => context.push('/pasajero/recarga'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _Accion(
-                    icono: Icons.confirmation_number_outlined,
-                    texto: 'Pago manual',
-                    onTap: () => context.push('/pago/manual'),
+                    icono: Icons.contactless,
+                    texto: 'Pagar',
+                    onTap: () => context.push('/pago/nfc'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _Accion(
+                    icono: Icons.qr_code_2,
+                    texto: 'Recibir',
+                    onTap: () => context.push('/pasajero/recibir'),
                   ),
                 ),
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text('Pagar pasaje', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-          ),
-          const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
@@ -208,7 +176,7 @@ class PantallaInicio extends StatelessWidget {
                     onPressed: () => context.push('/pago/nfc'),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: BotonKufi(
                     texto: 'Bluetooth',
@@ -234,7 +202,7 @@ class PantallaInicio extends StatelessWidget {
             child: Row(
               children: [
                 const Text(
-                  'Últimos viajes',
+                  'Movimientos',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
                 ),
                 const Spacer(),
@@ -371,6 +339,7 @@ class PantallaHistorial extends StatefulWidget {
 
 class _PantallaHistorialState extends State<PantallaHistorial> {
   DateTime? _dia;
+  String _tipo = 'todos';
 
   @override
   Widget build(BuildContext context) {
@@ -382,6 +351,8 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
     final lista = todos.where((m) {
       if (m.tipo == TipoMovimiento.reverso) return true;
       if (m.centavos > 0 && m.tipo == TipoMovimiento.pasaje) return false;
+      if (_tipo == 'pasajes' && m.tipo != TipoMovimiento.pasaje) return false;
+      if (_tipo == 'recargas' && m.tipo != TipoMovimiento.recarga) return false;
       if (_dia == null) return true;
       final local = m.creadoEn.toLocal();
       return local.year == _dia!.year &&
@@ -391,7 +362,7 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
     return Scaffold(
       appBar: AppBar(
         leading: const BotonAtras(),
-        title: const Text('Transacciones'),
+        title: const Text('Movimientos'),
         actions: [
           IconButton(
             onPressed: () async {
@@ -411,6 +382,18 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final opcion in const [('todos', 'Todos'), ('pasajes', 'Pasajes'), ('recargas', 'Recargas')])
+                ChoiceChip(
+                  label: Text(opcion.$2),
+                  selected: _tipo == opcion.$1,
+                  onSelected: (_) => setState(() => _tipo = opcion.$1),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
           if (_dia != null)
             Align(
               alignment: Alignment.centerLeft,
@@ -434,138 +417,6 @@ class _PantallaHistorialState extends State<PantallaHistorial> {
         ],
       ),
     );
-  }
-}
-
-class PantallaRecarga extends StatelessWidget {
-  const PantallaRecarga({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final estado = KufiScope.of(context);
-    final saldo = estado.sesion == null ? 0 : estado.saldoDe(estado.sesion!.id);
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        children: [
-          SafeArea(
-            bottom: false,
-            child: Text(
-              'Hola, ${estado.sesion?.nombre.split(' ').first ?? 'pasajero'}',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF14315C), Color(0xFF1A1F71)],
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Saldo', style: TextStyle(color: Colors.white70)),
-                Text(
-                  Dinero(saldo).texto,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Billetera Subí · Santa Cruz',
-                  style: TextStyle(color: Colors.white70),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Recargar',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            avisoBorrador,
-            style: TextStyle(color: ColoresKufi.textoSuave),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final monto in [1000, 2000, 5000, 10000])
-                ActionChip(
-                  label: Text(Dinero(monto).texto),
-                  onPressed: () => _abrirMetodos(context, monto),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _RecargaLibre(
-            alElegir: (centavos) => _abrirMetodos(context, centavos),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _abrirMetodos(BuildContext context, int monto) async {
-    final medio = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: ColoresKufi.fondo,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Recargar ${Dinero(monto).texto}',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Selecciona el método. Nada sale de tu banco: es una simulación.',
-            ),
-            const SizedBox(height: 12),
-            BotonKufi(
-              texto: 'Tarjeta',
-              onPressed: () => Navigator.pop(context, 'tarjeta'),
-            ),
-            const SizedBox(height: 8),
-            BotonKufi(
-              texto: 'Tigo Money',
-              onPressed: () => Navigator.pop(context, 'tigo'),
-            ),
-            const SizedBox(height: 8),
-            BotonKufi(
-              texto: 'QR de recarga',
-              contorno: true,
-              onPressed: () => Navigator.pop(context, 'qr'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (medio == null || !context.mounted) return;
-    final mensaje = KufiScope.of(context).recargar(monto, medio);
-    if (!context.mounted) return;
-    if (mensaje != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(mensaje)));
-      return;
-    }
-    context.push('/recibo/ultima');
   }
 }
 
@@ -674,7 +525,7 @@ class PantallaPerfil extends StatelessWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Marcar carnet como verificado'),
-              subtitle: const Text('Solo para la demo del equipo'),
+              subtitle: const Text('Tarifas de la micro y del trufi'),
               onTap: () => estado.marcarKycListo(true),
             ),
           const SizedBox(height: 8),
@@ -699,7 +550,7 @@ class PantallaPerfil extends StatelessWidget {
                 builder: (context) => AlertDialog(
                   title: const Text('Borrar cuenta'),
                   content: const Text(
-                    'Se eliminan de este teléfono tu nombre, carnet, PIN y movimientos. Esta demo no envía el pedido a un servidor.',
+                    'Se eliminan de este teléfono tu nombre, carnet, PIN y movimientos.',
                   ),
                   actions: [
                     TextButton(

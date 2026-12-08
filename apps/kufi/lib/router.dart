@@ -4,14 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'estado/estado_kufi.dart';
 import 'estado/modelos_app.dart';
 import 'ui/acceso/pantallas_acceso.dart';
+import 'ui/chofer/pantalla_retiro.dart';
 import 'ui/chofer/pantallas_chofer.dart';
 import 'ui/legal/pantalla_legal.dart';
-import 'ui/mapa/pantalla_detalle.dart';
-import 'ui/mapa/pantalla_explorar.dart';
-import 'ui/mapa/pantalla_mapa.dart';
-import 'ui/mapa/pantalla_plan.dart';
-import 'ui/mapa/pantalla_viaje.dart';
 import 'ui/pago/pantallas_pago.dart';
+import 'ui/pasajero/pantalla_recarga_banco.dart';
 import 'ui/pasajero/pantallas_pasajero.dart';
 import 'ui/widgets.dart';
 
@@ -104,8 +101,8 @@ GoRouter crearRouter(EstadoKufi estado) {
             builder: (context, state) => const PantallaInicio(),
           ),
           GoRoute(
-            path: '/pasajero/mapa',
-            builder: (context, state) => const PantallaPlan(),
+            path: '/pasajero/historial',
+            builder: (context, state) => const PantallaHistorial(),
           ),
           GoRoute(
             path: '/pasajero/recarga',
@@ -118,25 +115,8 @@ GoRouter crearRouter(EstadoKufi estado) {
         ],
       ),
       GoRoute(
-        path: '/pasajero/buscar',
-        builder: (context, state) => const PantallaBuscar(),
-      ),
-      GoRoute(
-        path: '/pasajero/rutas',
-        builder: (context, state) => const PantallaExplorar(),
-      ),
-      GoRoute(
-        path: '/pasajero/viaje',
-        builder: (context, state) => const PantallaViaje(),
-      ),
-      GoRoute(
-        path: '/pasajero/historial',
-        builder: (context, state) => const PantallaHistorial(),
-      ),
-      GoRoute(
-        path: '/ruta/:id',
-        builder: (context, state) =>
-            PantallaDetalleRuta(routeId: state.pathParameters['id']!),
+        path: '/pasajero/recibir',
+        builder: (context, state) => const PantallaRecibir(),
       ),
       GoRoute(
         path: '/pago/nfc',
@@ -180,6 +160,10 @@ GoRouter crearRouter(EstadoKufi estado) {
         builder: (context, state) => const PantallaCierre(),
       ),
       GoRoute(
+        path: '/chofer/retiro',
+        builder: (context, state) => const PantallaRetiro(),
+      ),
+      GoRoute(
         path: '/chofer/detalle',
         builder: (context, state) => const PantallaDetalleChofer(),
       ),
@@ -220,55 +204,33 @@ class PantallaCaptura extends StatelessWidget {
       'ingreso' => const PantallaIngreso(),
       'registro' => const PantallaRegistro(),
       'verificacion' => const PantallaVerificacion(),
-      'inicio' => const PantallaInicio(),
-      'mapa' ||
-      'elegir' ||
-      'opciones' ||
-      'lista' ||
-      'recorrido' ||
-      'a-donde' ||
-      'menu-mapa' ||
-      'menu-origen' ||
-      'marcar-origen' ||
-      'transbordo' =>
-        const PantallaPlan(),
-      'recarga' => const PantallaRecarga(),
+      'inicio' || 'inicio-billetera' => const PantallaInicio(),
+      'recarga' || 'recarga-qr' => const PantallaRecarga(),
       'perfil' => const PantallaPerfil(),
-      'buscar' => const PantallaBuscar(),
-      'detalle' => const PantallaDetalleRuta(routeId: 'R069'),
-      'nfc' => const PantallaNfc(),
+      'nfc' || 'pago-nfc' => const PantallaNfc(),
       'ble' => const PantallaBle(),
       'qr' => const PantallaQrPasajero(),
       'confirmar' => const PantallaConfirmarPago(),
       'manual' => const PantallaManual(),
       'saldo' || 'rechazo' || 'sin-conexion' => const PantallaResultado(),
       'recibo' => const PantallaRecibo(pagoId: 'ultima'),
-      'historial' => const PantallaHistorial(),
-      'cobro' => const PantallaCobro(),
+      'historial' || 'movimientos' => const PantallaHistorial(),
+      'cobro' || 'chofer-cobro' => const PantallaCobro(),
+      'retiro' || 'chofer-retiro' => const PantallaRetiro(),
       'cierre' => const PantallaCierre(),
       'qr-chofer' => const PantallaQrChofer(),
       'turno' => const PantallaTurno(),
       _ => const PantallaInicio(),
     };
-    const deMapa = {
-      'mapa',
-      'elegir',
-      'opciones',
-      'lista',
-      'recorrido',
-      'a-donde',
-      'menu-mapa',
-      'menu-origen',
-      'marcar-origen',
-      'transbordo',
-    };
-    if (pantalla == 'inicio' ||
-        deMapa.contains(pantalla) ||
-        pantalla == 'recarga' ||
-        pantalla == 'perfil') {
-      final ruta = deMapa.contains(pantalla)
-          ? '/pasajero/mapa'
-          : '/pasajero/$pantalla';
+    const enCascaron = {'inicio', 'inicio-billetera', 'historial', 'movimientos', 'recarga', 'recarga-qr', 'perfil'};
+    if (enCascaron.contains(pantalla)) {
+      final ruta = pantalla == 'movimientos' || pantalla == 'historial'
+          ? '/pasajero/historial'
+          : pantalla.startsWith('inicio')
+              ? '/pasajero/inicio'
+              : pantalla.startsWith('recarga')
+                  ? '/pasajero/recarga'
+                  : '/pasajero/perfil';
       return CascaronPasajero(ruta: ruta, child: pagina);
     }
     return pagina;

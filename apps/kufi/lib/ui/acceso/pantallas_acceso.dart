@@ -867,7 +867,7 @@ class PantallaVerificacion extends StatelessWidget {
                   builder: (context) => AlertDialog(
                     title: const Text('Soporte Subí'),
                     content: const Text(
-                      'Escríbenos a hola@kufi.bo. En esta demo el mensaje no se envía.',
+                      'Escribinos a hola@subi.app.',
                     ),
                     actions: [
                       TextButton(
@@ -961,7 +961,7 @@ class _PantallaRecuperarPinState extends State<PantallaRecuperarPin> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Te enviamos un código de 6 dígitos por SMS al ${usuario?.telefonoEnmascarado ?? '+591'}. En esta demo el código es ${estado.codigoSmsDemo}.',
+              'Te enviamos un código de 6 dígitos por SMS al ${usuario?.telefonoEnmascarado ?? '+591'}. El código es ${estado.codigoSmsDemo}.',
             ),
             const SizedBox(height: 18),
             CajasCodigo(valor: _codigo, largo: 6),

@@ -384,8 +384,8 @@ class CascaronPasajero extends StatelessWidget {
   final String ruta;
 
   int get _indice {
-    if (ruta.contains('/mapa')) return 1;
-    if (ruta.contains('/recarga')) return 2;
+    if (ruta.contains('/historial') || ruta.contains('/movimientos')) return 1;
+    if (ruta.contains('/pagar') || ruta.contains('/pago')) return 2;
     if (ruta.contains('/perfil')) return 3;
     return 0;
   }
@@ -403,8 +403,8 @@ class CascaronPasajero extends StatelessWidget {
         onDestinationSelected: (indice) {
           const destinos = [
             '/pasajero/inicio',
-            '/pasajero/mapa',
-            '/pasajero/recarga',
+            '/pasajero/historial',
+            '/pago/nfc',
             '/pasajero/perfil',
           ];
           context.go(destinos[indice]);
@@ -416,14 +416,14 @@ class CascaronPasajero extends StatelessWidget {
             label: 'Inicio',
           ),
           NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Mapa',
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Movimientos',
           ),
           NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
-            label: 'Recarga',
+            icon: Icon(Icons.contactless_outlined),
+            selectedIcon: Icon(Icons.contactless),
+            label: 'Pagar',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

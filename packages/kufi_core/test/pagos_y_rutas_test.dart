@@ -204,9 +204,14 @@ R054,"ASOC. ATL","1er Anillo Blanco (ATL)",True,nombre dudoso,1er Anillo,ATL,Aso
         solicitud: solicitud(qr),
       );
       expect(primero.aceptado, isTrue);
-      expect(primero.montoCentavos, 230);
-      expect(primero.saldoPasajero, 4770);
-      expect(primero.libro.saldoDe('chofer-demo'), 230);
+      final pasaje = tarifaDeLinea(
+        nombre: 'Trufi Los Piyos Blanco',
+        kilometros: 0,
+        cuando: ahora,
+      ).centavos;
+      expect(primero.montoCentavos, pasaje);
+      expect(primero.saldoPasajero, 5000 - pasaje);
+      expect(primero.libro.saldoDe('chofer-demo'), pasaje);
       expect(primero.tokensUsados, contains('tok-1'));
 
       final segundo = servicio.cobrar(
@@ -216,7 +221,7 @@ R054,"ASOC. ATL","1er Anillo Blanco (ATL)",True,nombre dudoso,1er Anillo,ATL,Aso
       );
       expect(segundo.aceptado, isFalse);
       expect(segundo.motivo, MotivoRechazo.yaCobrado);
-      expect(segundo.libro.saldoDe('pasajero-demo'), 4770);
+      expect(segundo.libro.saldoDe('pasajero-demo'), primero.saldoPasajero);
     });
 
     test('no descuenta si el saldo no alcanza', () {
@@ -228,7 +233,10 @@ R054,"ASOC. ATL","1er Anillo Blanco (ATL)",True,nombre dudoso,1er Anillo,ATL,Aso
       );
       expect(resultado.motivo, MotivoRechazo.saldoInsuficiente);
       expect(resultado.saldoPasajero, 120);
-      expect(resultado.faltaCentavos, 110);
+      expect(
+        resultado.faltaCentavos,
+        tarifaDeLinea(nombre: 'Trufi Los Piyos Blanco', kilometros: 0, cuando: ahora).centavos - 120,
+      );
       expect(resultado.libro.movimientos, hasLength(1));
     });
 
@@ -274,7 +282,7 @@ R054,"ASOC. ATL","1er Anillo Blanco (ATL)",True,nombre dudoso,1er Anillo,ATL,Aso
         solicitud: solicitud(qr, clave: 'off-1', enLinea: true),
       );
       expect(replay.duplicado, isTrue);
-      expect(sincronizado.saldoDe('pasajero-demo'), 4770);
+      expect(sincronizado.saldoDe('pasajero-demo'), cobro.saldoPasajero);
     });
 
     test('bloquea un segundo cobro del mismo vehículo dentro de la ventana',
@@ -298,7 +306,15 @@ R054,"ASOC. ATL","1er Anillo Blanco (ATL)",True,nombre dudoso,1er Anillo,ATL,Aso
         ),
       );
       expect(seguido.motivo, MotivoRechazo.cobroReciente);
-      expect(libro.saldoDe('pasajero-demo'), 4770);
+      expect(
+        libro.saldoDe('pasajero-demo'),
+        5000 -
+            tarifaDeLinea(
+              nombre: 'Trufi Los Piyos Blanco',
+              kilometros: 0,
+              cuando: ahora,
+            ).centavos,
+      );
     });
 
     test('el QR firmado se puede leer y las tarifas salen del diseño', () {
@@ -379,9 +395,14 @@ R054,"ASOC. ATL","1er Anillo Blanco (ATL)",True,nombre dudoso,1er Anillo,ATL,Aso
           ResumenTurno.desde(libro: libro, cuentaChoferId: 'chofer-demo');
       expect(resumen.viajes, 4);
       expect(resumen.pasajeros, 4);
-      expect(resumen.totalCentavos, 230 + 230 + 100 + 150);
+      final pasaje = tarifaDeLinea(
+        nombre: 'Trufi Los Piyos Blanco',
+        kilometros: 0,
+        cuando: ahora,
+      ).centavos;
+      expect(resumen.totalCentavos, pasaje * 4);
       expect(resumen.pagosPendientes, 1);
-      expect(resumen.centavosPendientes, 230);
+      expect(resumen.centavosPendientes, pasaje);
       expect(resumen.porTipo.first.tipo, TipoPasaje.adulto);
       expect(resumen.porTipo.first.viajes, 2);
     });

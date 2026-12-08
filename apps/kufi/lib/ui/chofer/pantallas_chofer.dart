@@ -219,14 +219,6 @@ class PantallaCobro extends StatelessWidget {
                 onPressed: () => context.go('/chofer/turno'),
               ),
               const SizedBox(height: 8),
-              BotonKufi(
-                texto: 'Ver un día de ejemplo',
-                contorno: true,
-                onPressed: () {
-                  estado.cargarJornadaDeEjemplo();
-                  context.go('/chofer/cobro');
-                },
-              ),
             ],
           ),
         ),
@@ -402,6 +394,30 @@ class PantallaCobro extends StatelessWidget {
                   texto: turno.pausado ? 'Reanudar cobro' : 'Pausar cobro',
                   contorno: true,
                   onPressed: () => estado.pausarTurno(!turno.pausado),
+                ),
+                const SizedBox(height: 8),
+                BotonKufi(
+                  texto: 'Leer NFC',
+                  contorno: true,
+                  onPressed: () async {
+                    final texto = await estado.nfc.leerTarjeta();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          texto == null || texto.isEmpty
+                              ? 'No se leyó la tarjeta. Usá Bluetooth o el QR.'
+                              : 'Tarjeta leída: $texto',
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+                BotonKufi(
+                  texto: 'Retirar a mi cuenta',
+                  contorno: true,
+                  onPressed: () => context.push('/chofer/retiro'),
                 ),
                 const SizedBox(height: 8),
                 BotonKufi(

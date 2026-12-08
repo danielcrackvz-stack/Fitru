@@ -1,6 +1,6 @@
 # Subí
 
-Subí es la billetera para pagar trufis y minibuses en Santa Cruz de la Sierra. El lema es **Subí y pagá con un toque**. Hay dos roles en la misma app Flutter: **pasajero** y **chofer**. Trae las 126 rutas reales (250 recorridos ida/vuelta) y un libro de pagos que no se borra ni cobra dos veces.
+Subí es la billetera para pagar el pasaje del trufi y del micro en Santa Cruz de la Sierra, en alianza con Banco Económico. El lema es **Subí y pagá con un toque**. El pasajero recarga con un QR del banco y paga con NFC, Bluetooth o QR. El chofer cobra y puede retirar a su cuenta.
 
 El nombre visible es Subí. Los paquetes Dart siguen llamándose `kufi` y `kufi_core` para no romper imports ni el historial del repositorio. Esa decisión está anotada en [docs/NOMBRE.md](docs/NOMBRE.md).
 
@@ -9,9 +9,10 @@ El plan técnico está en [docs/PLAN.md](docs/PLAN.md). La auditoría de segurid
 ## Estructura
 
 ```
-apps/kufi/                 App Flutter (mapa, pago, chofer)
-packages/kufi_core/        Modelos, rutas, libro y protocolo. Sin Flutter
+apps/kufi/                 App Flutter (billetera, pago, chofer)
+packages/kufi_core/        Modelos, tarifas, cifrado Baneco y libro. Sin Flutter
 backend/migraciones/       SQL para Postgres + PostGIS (también sirve en Supabase)
+backend/servidor/          Puente con el API Market de Banco Económico
 backend/semilla/           Carga de las 126 rutas
 datos/                     GeoJSON y CSV de origen
 docs/                      Plan, auditoría y capturas
@@ -48,11 +49,23 @@ Cada push a `main` publica dos artifacts:
 - `kufi-apk-debug`: un solo APK de depuración, pesado.
 - `subi-apk-release`: `app-arm64-v8a-release.apk`, `app-armeabi-v7a-release.apk` y `app-x86_64-release.apk`.
 
-La demo para el celular es el prerelease v0.4.0, con `Subi-v0.4.0-arm64.apk` y `Subi-v0.4.0-armv7.apk`:
+La versión para el celular es el prerelease v1.0.0, con `Subi-v1.0.0-arm64.apk` y `Subi-v1.0.0-armv7.apk`:
 
-https://github.com/danielcrackvz-stack/Fitru/releases/tag/v0.4.0-demo
+https://github.com/danielcrackvz-stack/Fitru/releases/tag/v1.0.0
 
-La v0.3.0 sigue en https://github.com/danielcrackvz-stack/Fitru/releases/tag/v0.3.0-demo
+La v0.4.0 sigue en https://github.com/danielcrackvz-stack/Fitru/releases/tag/v0.4.0-demo
+
+Para armar ese APK con el sandbox del banco, las variables se pasan por `--dart-define` y no van en el repositorio:
+
+```bash
+flutter build apk --release --split-per-abi \
+  --dart-define=BANECO_USER=... \
+  --dart-define=BANECO_PASSWORD=... \
+  --dart-define=BANECO_AES_KEY=... \
+  --dart-define=BANECO_CUENTA_ABONO=...
+```
+
+En GitHub Actions se cargan como secrets del repositorio (`BANECO_USER`, `BANECO_PASSWORD`, `BANECO_AES_KEY`, `BANECO_CUENTA_ABONO`). Si no están, la recarga muestra que falta la configuración.
 
 Corridas: https://github.com/danielcrackvz-stack/Fitru/actions/workflows/ci.yml
 
