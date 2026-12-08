@@ -108,4 +108,14 @@ class NfcKufi {
       await _canal.invokeMethod<void>('detener');
     } catch (_) {}
   }
+
+  /// Lector NFC del chofer. Devuelve el texto de la tarjeta o null.
+  Future<String?> leerTarjeta() async {
+    if (!usaHardware) return null;
+    try {
+      return await _canal.invokeMethod<String>('leer');
+    } catch (_) {
+      return null;
+    }
+  }
 }

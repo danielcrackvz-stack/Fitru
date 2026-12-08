@@ -54,6 +54,19 @@ void main() {
     expect(directo.first.centavos, 230);
   });
 
+  test('con fecha el pasaje sale de la tarifa de la línea', () {
+    final plan = PlanificadorViajes(catalogo, indice: indice);
+    final ideas = plan.proponer(
+      origen: const Coord(-17.7802, -63.205),
+      destino: const Coord(-17.7802, -63.175),
+      tarifaCentavos: 230,
+      cuando: DateTime(2026, 11, 22, 12),
+    );
+    final directo = ideas.firstWhere((i) => i.titulo == 'Directo');
+    expect(directo.centavos, 350);
+    expect(directo.recargoNocturno, 0);
+  });
+
   test('si hay que cambiar de línea aparece un transbordo', () {
     final plan = PlanificadorViajes(catalogo, indice: indice);
     final ideas = plan.proponer(

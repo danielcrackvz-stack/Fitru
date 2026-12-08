@@ -28,6 +28,17 @@ La app **no está conectada a Supabase ni a Postgres**. El saldo, los usuarios y
 | Info | No hay escáner de cámara para el QR (`mobile_scanner`). Se pega el código o se lee el QR del mismo teléfono. | Pendiente. |
 | Info | El release se firma con la clave de debug. | Pendiente antes de Play Store: keystore propio, fuera del repo. |
 
+## Llaves de Banco Económico
+
+La app no guarda usuario, contraseña, llave AES ni cuenta de abono en el código. Esas variables llegan por el entorno:
+
+- En el teléfono: `--dart-define=BANECO_USER`, `BANECO_PASSWORD`, `BANECO_AES_KEY`, `BANECO_CUENTA_ABONO`, `BANECO_BASE_URL`.
+- En el servidor: las mismas, leídas de variables de entorno. `.env.example` deja los campos vacíos. `.env` está en `.gitignore`.
+
+El cifrado es AES-256-CBC en el cliente: la llave son 32 caracteres ASCII, el IV de 16 bytes va delante del ciphertext y el conjunto se manda en base64. No se usa el endpoint `/encrypt` del banco, porque ese camino pone la llave en la URL.
+
+Si las variables no están, la recarga no llama al banco y muestra que falta la configuración. La producción debe hablar solo con `SUBI_BACKEND_URL` (`PasarelaBackend`). El acceso directo al sandbox (`PasarelaSandboxDirecta`) es para el prototipo.
+
 ## Qué se revisó y ya estaba bien
 
 - Idempotencia del libro: la misma clave no descuenta dos veces. Tests de doble cobro, token vencido, firma rota y sincronización offline.

@@ -116,3 +116,64 @@ class TablaTarifas {
     );
   }
 }
+
+/// Micro o trufi según el nombre de la línea.
+///
+/// El CSV no trae el tipo de vehículo: `tipo_entidad` es Asociación o
+/// Cooperativa. «Línea …» y los anillos (1er, 2do, 3er, 4to) son micros.
+/// El resto, que empieza por «Trufi», es trufi.
+enum TipoLinea { micro, trufi }
+
+TipoLinea tipoDeLinea(String nombre) {
+  final limpio = nombre.trim().toLowerCase();
+  if (limpio.startsWith('línea') ||
+      limpio.startsWith('linea') ||
+      limpio.contains('anillo')) {
+    return TipoLinea.micro;
+  }
+  return TipoLinea.trufi;
+}
+
+/// Desde las 22:00 inclusive hasta las 05:00 exclusive, en hora local.
+bool esHorarioNocturno(DateTime cuando) {
+  final hora = cuando.toLocal().hour;
+  return hora >= 22 || hora < 5;
+}
+
+class TarifaViaje {
+  const TarifaViaje({
+    required this.centavos,
+    required this.tipo,
+    required this.recargoNocturno,
+  });
+
+  final int centavos;
+  final TipoLinea tipo;
+
+  /// 0 de día. 100 en un trufi de noche. El micro no suma recargo.
+  final int recargoNocturno;
+
+  bool get esNocturna => recargoNocturno > 0;
+}
+
+/// Micro: Bs 3,50. Trufi según el largo del recorrido: menos de 10 km Bs 4,50,
+/// menos de 16 km Bs 5,00, menos de 22 km Bs 5,50, y de ahí Bs 6,00.
+/// Sin km, el trufi queda en Bs 5,00. De 22:00 a 05:00 el trufi suma Bs 1,00.
+TarifaViaje tarifaDeLinea({
+  required String nombre,
+  required double kilometros,
+  required DateTime cuando,
+}) {
+  final tipo = tipoDeLinea(nombre);
+  final base = tipo == TipoLinea.micro ? 350 : _trufiPorKm(kilometros);
+  final recargo = tipo == TipoLinea.trufi && esHorarioNocturno(cuando) ? 100 : 0;
+  return TarifaViaje(centavos: base + recargo, tipo: tipo, recargoNocturno: recargo);
+}
+
+int _trufiPorKm(double kilometros) {
+  if (kilometros <= 0) return 500;
+  if (kilometros < 10) return 450;
+  if (kilometros < 16) return 500;
+  if (kilometros < 22) return 550;
+  return 600;
+}

@@ -25,10 +25,10 @@ void main() {
     }
     await tester.tap(find.text('Ingresar'));
     await tester.pumpAndSettle();
-    expect(find.text('Bs 50,00'), findsWidgets);
-    expect(find.textContaining('Bienvenido'), findsOneWidget);
-    expect(find.text('¿A dónde vas?'), findsOneWidget);
-    expect(find.text('Pagar pasaje'), findsOneWidget);
+    expect(find.text('Bs 45,60'), findsWidgets);
+    expect(find.textContaining('Hola'), findsOneWidget);
+    expect(find.text('Recargar'), findsOneWidget);
+    expect(find.text('Pagar'), findsWidgets);
   });
 
   test('el GeoJSON empaquetado trae las 126 rutas', () async {

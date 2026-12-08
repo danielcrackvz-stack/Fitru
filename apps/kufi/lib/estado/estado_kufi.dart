@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:kufi_core/kufi_core.dart';
 
 import '../servicios/notificador.dart';
+import '../servicios/ubicacion.dart';
 import '../servicios/radio_kufi.dart';
 import '../servicios/notificador_memoria.dart' show NotificadorMemoria;
-import '../servicios/ubicacion.dart';
 import 'almacen_secreto.dart';
 import 'modelos_app.dart';
 
@@ -288,8 +288,9 @@ class EstadoKufi extends ChangeNotifier {
         kycListo: true,
       ),
     ];
-    final ayer = DateTime.now().subtract(const Duration(days: 1));
-    final anteayer = DateTime.now().subtract(const Duration(days: 2));
+    final hoy = DateTime.now();
+    final ayer = DateTime(hoy.year, hoy.month, hoy.day - 1, 15);
+    final anteayer = DateTime(hoy.year, hoy.month, hoy.day - 2, 15);
     libro = LibroMayor([
       Movimiento(
         id: 'mov-semilla-recarga',
@@ -310,6 +311,11 @@ class EstadoKufi extends ChangeNotifier {
         ruta: 'R054',
         operador: 'ATL',
         numero: 2,
+        centavos: tarifaDeLinea(
+          nombre: '1er Anillo Blanco (ATL)',
+          kilometros: 6.58,
+          cuando: anteayer,
+        ).centavos,
       ),
       ..._pasajeSemilla(
         id: 'semilla-2',
@@ -318,6 +324,11 @@ class EstadoKufi extends ChangeNotifier {
         ruta: 'R069',
         operador: 'Los Piyos',
         numero: 3,
+        centavos: tarifaDeLinea(
+          nombre: 'Trufi Los Piyos Blanco',
+          kilometros: 16.45,
+          cuando: ayer,
+        ).centavos,
       ),
     ]);
     secuencia = 4;
@@ -330,6 +341,7 @@ class EstadoKufi extends ChangeNotifier {
     required String ruta,
     required String operador,
     required int numero,
+    required int centavos,
   }) {
     Movimiento mov(String sufijo, String cuenta, int centavos) {
       return Movimiento(
@@ -353,8 +365,8 @@ class EstadoKufi extends ChangeNotifier {
     }
 
     return [
-      mov('debito', idPasajeroDemo, -230),
-      mov('credito', idChoferDemo, 230),
+      mov('debito', idPasajeroDemo, -centavos),
+      mov('credito', idChoferDemo, centavos),
     ];
   }
 
@@ -702,6 +714,44 @@ class EstadoKufi extends ChangeNotifier {
 
   RutaTrufi? rutaDe(String? id) => id == null ? null : catalogo.porId(id);
 
+  bool acreditarRecarga({
+    required String clave,
+    required int centavos,
+    required String nota,
+  }) {
+    final usuario = sesion;
+    if (usuario == null || centavos <= 0) return false;
+    final resultado = servicio.recargar(
+      libro: libro,
+      cuentaId: usuario.id,
+      centavos: centavos,
+      claveIdempotencia: 'qr-$clave',
+      ahora: DateTime.now(),
+      enLinea: true,
+      medio: nota,
+      numeroOperacion: clave,
+    );
+    libro = resultado.libro;
+    _tocar();
+    return resultado.aceptado;
+  }
+
+  double kilometrosDe(String? id) {
+    final ruta = rutaDe(id);
+    final ida = ruta?.ida?.km ?? 0;
+    final vuelta = ruta?.vuelta?.km ?? 0;
+    return ida > vuelta ? ida : vuelta;
+  }
+
+  TarifaViaje precioDe({String? nombre, String? rutaId, DateTime? cuando}) {
+    final ruta = rutaDe(rutaId);
+    return tarifaDeLinea(
+      nombre: nombre ?? ruta?.nombreComun ?? '',
+      kilometros: kilometrosDe(rutaId),
+      cuando: cuando ?? DateTime.now(),
+    );
+  }
+
   void prepararPago({
     required RutaTrufi ruta,
     required String sentido,
@@ -788,6 +838,7 @@ class EstadoKufi extends ChangeNotifier {
         numeroOperacion: numero,
         rutaId: actual.rutaId,
         nombreRuta: actual.nombreRuta,
+        kmRuta: kilometrosDe(actual.rutaId),
         operador: actual.operador,
         sentido: actual.sentido,
         vehiculoId: actual.vehiculoId,
@@ -1026,7 +1077,12 @@ class EstadoKufi extends ChangeNotifier {
       required bool pendiente,
       required int minuto,
     }) {
-      final monto = tarifas.montoDe(tipo) * pasajeros;
+      final monto = precioDe(
+            nombre: ruta?.nombreComun ?? 'Trufi Los Piyos',
+            rutaId: turno!.rutaId,
+            cuando: base.add(Duration(minutes: minuto)),
+          ).centavos *
+          pasajeros;
       extras.add(
         Movimiento(
           id: id,
@@ -1254,6 +1310,9 @@ class EstadoKufi extends ChangeNotifier {
       return;
     }
     if (pantalla == 'cobro' ||
+        pantalla == 'chofer-cobro' ||
+        pantalla == 'retiro' ||
+        pantalla == 'chofer-retiro' ||
         pantalla == 'cierre' ||
         pantalla == 'qr-chofer') {
       sesionId = idChoferDemo;
@@ -1320,6 +1379,7 @@ class EstadoKufi extends ChangeNotifier {
       );
     } else if (pantalla == 'confirmar' ||
         pantalla == 'nfc' ||
+        pantalla == 'pago-nfc' ||
         pantalla == 'ble' ||
         pantalla == 'qr') {
       final ruta =
@@ -1329,7 +1389,7 @@ class EstadoKufi extends ChangeNotifier {
         prepararPago(
           ruta: ruta,
           sentido: 'ida',
-          medio: pantalla == 'confirmar' ? 'nfc' : pantalla,
+          medio: pantalla == 'confirmar' || pantalla == 'pago-nfc' ? 'nfc' : pantalla,
         );
       }
     }

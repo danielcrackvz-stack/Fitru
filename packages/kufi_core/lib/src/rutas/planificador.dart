@@ -1,4 +1,5 @@
 import '../geo.dart';
+import '../tarifas.dart';
 import 'analizador_rutas.dart';
 import 'indice_cercania.dart';
 import 'modelos_ruta.dart';
@@ -37,6 +38,7 @@ class ItinerarioSugerido {
     required this.metrosCaminando,
     required this.centavos,
     required this.transbordos,
+    this.recargoNocturno = 0,
   });
 
   final List<TramoSugerido> tramos;
@@ -44,6 +46,7 @@ class ItinerarioSugerido {
   final double metrosCaminando;
   final int centavos;
   final int transbordos;
+  final int recargoNocturno;
 
   String get titulo {
     if (transbordos == 0 && tramos.every((t) => t.aPie)) return 'A pie';
@@ -106,6 +109,7 @@ class PlanificadorViajes {
     required int tarifaCentavos,
     int limite = 8,
     double radioAndar = 800,
+    DateTime? cuando,
   }) {
     final radio = radioAndar < 100 ? 100.0 : radioAndar;
     final directos = _directos(origen, destino, tarifaCentavos, radio);
@@ -136,7 +140,34 @@ class PlanificadorViajes {
     tomar(directos, 5);
     tomar(cambios, 4);
     if (unicos.length < limite) tomar(pie, 1);
-    return unicos;
+    if (cuando == null) return unicos;
+    return [for (final idea in unicos) _repreciar(idea, cuando)];
+  }
+
+  ItinerarioSugerido _repreciar(ItinerarioSugerido idea, DateTime cuando) {
+    var total = 0;
+    var recargo = 0;
+    for (final tramo in idea.tramos) {
+      if (tramo.aPie || tramo.routeId == null) continue;
+      final ruta = catalogo.porId(tramo.routeId!);
+      final ida = ruta?.ida?.km ?? 0;
+      final vuelta = ruta?.vuelta?.km ?? 0;
+      final viaje = tarifaDeLinea(
+        nombre: ruta?.nombreComun ?? tramo.nombre ?? '',
+        kilometros: ida > vuelta ? ida : vuelta,
+        cuando: cuando,
+      );
+      total += viaje.centavos;
+      recargo += viaje.recargoNocturno;
+    }
+    return ItinerarioSugerido(
+      tramos: idea.tramos,
+      minutos: idea.minutos,
+      metrosCaminando: idea.metrosCaminando,
+      centavos: total,
+      transbordos: idea.transbordos,
+      recargoNocturno: recargo,
+    );
   }
 
   String _claveCelda(Coord punto) {

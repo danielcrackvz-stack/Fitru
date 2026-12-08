@@ -1,15 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kufi_core/kufi_core.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../alcance.dart';
 import '../../formato.dart';
-import '../../servicios/teselas.dart';
 import '../../tema.dart';
 import '../widgets.dart';
 
@@ -167,29 +164,11 @@ class PantallaBle extends StatelessWidget {
         ? const <AnuncioVehiculo>[]
         : anuncios.skip(1).toList();
     final monto = estado.tarifas.montoDe(TipoPasaje.adulto);
-    final teselas = ConfigTeselas.desdeEntorno();
     return Scaffold(
       body: Stack(
         children: [
           const _BuscarRadio(),
-          Positioned.fill(
-            child: FlutterMap(
-              options: const MapOptions(
-                initialCenter: LatLng(-17.7833, -63.1821),
-                initialZoom: 15,
-                interactionOptions: InteractionOptions(
-                  flags: InteractiveFlag.none,
-                ),
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: teselas.urlPlantilla,
-                  userAgentPackageName: teselas.agente,
-                ),
-              ],
-            ),
-          ),
-          const Positioned.fill(child: ColoredBox(color: Color(0x66000000))),
+          const Positioned.fill(child: ColoredBox(color: ColoresKufi.verde800)),
           Positioned.fill(
             child: Column(
               children: [
@@ -1120,7 +1099,7 @@ class PantallaRecibo extends StatelessWidget {
                   builder: (context) => AlertDialog(
                     title: const Text('Reportar un problema'),
                     content: Text(
-                      'Cuéntanos qué pasó con la operación $numero. En esta demo el reporte queda en el teléfono.',
+                      'Contanos qué pasó con la operación $numero. El reporte queda en tu teléfono.',
                     ),
                     actions: [
                       TextButton(
