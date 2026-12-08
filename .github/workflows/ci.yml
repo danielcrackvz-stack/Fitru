@@ -87,7 +87,29 @@ jobs:
         run: flutter pub get
       - name: APK release dividido por ABI
         working-directory: apps/kufi
-        run: flutter build apk --release --split-per-abi
+        env:
+          BANECO_USER: ${{ secrets.BANECO_USER }}
+          BANECO_PASSWORD: ${{ secrets.BANECO_PASSWORD }}
+          BANECO_AES_KEY: ${{ secrets.BANECO_AES_KEY }}
+          BANECO_CUENTA_ABONO: ${{ secrets.BANECO_CUENTA_ABONO }}
+          BANECO_BASE_URL: ${{ secrets.BANECO_BASE_URL }}
+        run: |
+          python3 - << 'PY'
+          import json, os
+          claves = (
+              "BANECO_USER",
+              "BANECO_PASSWORD",
+              "BANECO_AES_KEY",
+              "BANECO_CUENTA_ABONO",
+              "BANECO_BASE_URL",
+          )
+          datos = {clave: os.environ[clave] for clave in claves if os.environ.get(clave)}
+          with open("dart_defines.json", "w", encoding="utf-8") as archivo:
+              json.dump(datos, archivo)
+          print(f"Variables de recarga listas: {len(datos)}")
+          PY
+          flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines.json
+          rm -f dart_defines.json
       - name: Subir APK release
         uses: actions/upload-artifact@v4
         with:

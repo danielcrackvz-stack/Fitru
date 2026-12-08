@@ -29,7 +29,7 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> {
     (
       Icons.contactless,
       'Paga sin efectivo',
-      'Acerca tu celular al lector o confirma por Bluetooth. Sin monedas y sin esperar cambio.',
+      'Acercá tu celular al lector o confirmá por Bluetooth. Sin monedas y sin esperar cambio.',
     ),
     (
       Icons.verified_user_outlined,

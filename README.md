@@ -49,9 +49,11 @@ Cada push a `main` publica dos artifacts:
 - `kufi-apk-debug`: un solo APK de depuración, pesado.
 - `subi-apk-release`: `app-arm64-v8a-release.apk`, `app-armeabi-v7a-release.apk` y `app-x86_64-release.apk`.
 
-La versión para el celular es el prerelease v1.0.0, con `Subi-v1.0.0-arm64.apk` y `Subi-v1.0.0-armv7.apk`:
+La versión para el celular es el prerelease v1.0.1, con `Subi-v1.0.1-arm64.apk` y `Subi-v1.0.1-armv7.apk`:
 
-https://github.com/danielcrackvz-stack/Fitru/releases/tag/v1.0.0
+https://github.com/danielcrackvz-stack/Fitru/releases/tag/v1.0.1
+
+La v1.0.0 sigue en https://github.com/danielcrackvz-stack/Fitru/releases/tag/v1.0.0
 
 La v0.4.0 sigue en https://github.com/danielcrackvz-stack/Fitru/releases/tag/v0.4.0-demo
 

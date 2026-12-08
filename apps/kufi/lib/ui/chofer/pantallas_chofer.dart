@@ -546,7 +546,7 @@ class PantallaCierre extends StatelessWidget {
                       for (final linea in resumen.porTipo)
                         FilaDato(
                           etiqueta:
-                              '${linea.tipo.etiqueta} · ${linea.pasajeros} × ${Dinero(estado.tarifas.montoDe(linea.tipo)).texto}',
+                              '${linea.tipo.etiqueta} · ${linea.pasajeros} × ${Dinero(linea.pasajeros == 0 ? 0 : (linea.centavos / linea.pasajeros).round()).texto}',
                           valor: Dinero(linea.centavos).texto,
                         ),
                       const Divider(),

@@ -8,6 +8,7 @@ build/
 .idea/
 .DS_Store
 .env
+dart_defines.json
 tools/gtfs_salida/
 coverage/
 android/.gradle/
