@@ -11,3 +11,5 @@ flutter build apk --debug
 flutter analyze
 flutter test
 ```
+
+Producción: `--dart-define=SUBI_BACKEND_URL=...` y `--dart-define=SUBI_APP_KEY=...`. El sandbox directo solo con `--dart-define=BANECO_SANDBOX_DIRECT=true`.

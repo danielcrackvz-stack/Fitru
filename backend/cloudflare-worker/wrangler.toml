@@ -1,0 +1,39 @@
+"$schema" = "./node_modules/wrangler/config-schema.json"
+name = "subi-qr-bridge"
+main = "src/index.ts"
+compatibility_date = "2026-12-28"
+compatibility_flags = ["nodejs_compat"]
+upload_source_maps = true
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.05
+
+[vars]
+# URL pública del API Market. Las credenciales van por `wrangler secret put`.
+BANECO_BASE_URL = "https://apimktdesa.baneco.com.bo/ApiGateway/"
+
+[secrets]
+required = [
+  "BANECO_USER",
+  "BANECO_PASSWORD",
+  "BANECO_AES_KEY",
+  "BANECO_CUENTA_ABONO",
+  "SUBI_SESSION_SECRET",
+  "SUBI_APP_KEY",
+  "ADMIN_TOKEN",
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "subi-qr"
+# Reemplazar con el id que devuelve `wrangler d1 create subi-qr`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

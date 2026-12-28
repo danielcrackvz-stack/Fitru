@@ -1,6 +1,8 @@
 # Backend Kufi
 
-El sistema de registro pensado para producción es **PostgreSQL con PostGIS**, el mismo motor que usa Supabase. Las migraciones están en `migraciones/` y no dependen del panel de Supabase.
+El puente de producción para recargas QR está en [`cloudflare-worker/`](cloudflare-worker/README.md): Cloudflare Workers + D1. Ahí viven las credenciales de Banco Económico. Los retiros por planilla quedan para la fase 2.
+
+El sistema de registro pensado para producción es **PostgreSQL con PostGIS**, el mismo motor que usa Supabase. Las migraciones están en `migraciones/` y no dependen del panel de Supabase. El directorio `servidor/` es el prototipo Dart local.
 
 La app Flutter no necesita esta base para la demo: el libro mayor corre en el teléfono con el mismo modelo (apuntes inmutables y clave de idempotencia). Cuando haya servidor, `aplicar_pasaje` hace ese cobro en una transacción.
 

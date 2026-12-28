@@ -43,6 +43,26 @@ jobs:
         working-directory: apps/kufi
         run: flutter test
 
+  worker:
+    name: Puente QR Cloudflare
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/cloudflare-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: backend/cloudflare-worker/package-lock.json
+      - name: Dependencias
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+
   apk:
     name: APK de depuración
     runs-on: ubuntu-latest
@@ -88,20 +108,14 @@ jobs:
       - name: APK release dividido por ABI
         working-directory: apps/kufi
         env:
-          BANECO_USER: ${{ secrets.BANECO_USER }}
-          BANECO_PASSWORD: ${{ secrets.BANECO_PASSWORD }}
-          BANECO_AES_KEY: ${{ secrets.BANECO_AES_KEY }}
-          BANECO_CUENTA_ABONO: ${{ secrets.BANECO_CUENTA_ABONO }}
-          BANECO_BASE_URL: ${{ secrets.BANECO_BASE_URL }}
+          SUBI_BACKEND_URL: ${{ secrets.SUBI_BACKEND_URL }}
+          SUBI_APP_KEY: ${{ secrets.SUBI_APP_KEY }}
         run: |
           python3 - << 'PY'
           import json, os
           claves = (
-              "BANECO_USER",
-              "BANECO_PASSWORD",
-              "BANECO_AES_KEY",
-              "BANECO_CUENTA_ABONO",
-              "BANECO_BASE_URL",
+              "SUBI_BACKEND_URL",
+              "SUBI_APP_KEY",
           )
           datos = {clave: os.environ[clave] for clave in claves if os.environ.get(clave)}
           with open("dart_defines.json", "w", encoding="utf-8") as archivo:

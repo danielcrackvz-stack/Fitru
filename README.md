@@ -12,7 +12,8 @@ El plan técnico está en [docs/PLAN.md](docs/PLAN.md). La auditoría de segurid
 apps/kufi/                 App Flutter (billetera, pago, chofer)
 packages/kufi_core/        Modelos, tarifas, cifrado Baneco y libro. Sin Flutter
 backend/migraciones/       SQL para Postgres + PostGIS (también sirve en Supabase)
-backend/servidor/          Puente con el API Market de Banco Económico
+backend/cloudflare-worker/ Puente de producción (Workers + D1) con Banco Económico
+backend/servidor/          Prototipo Dart del puente (fase local)
 backend/semilla/           Carga de las 126 rutas
 datos/                     GeoJSON y CSV de origen
 docs/                      Plan, auditoría y capturas
@@ -57,17 +58,26 @@ La v1.0.0 sigue en https://github.com/danielcrackvz-stack/Fitru/releases/tag/v1.
 
 La v0.4.0 sigue en https://github.com/danielcrackvz-stack/Fitru/releases/tag/v0.4.0-demo
 
-Para armar ese APK con el sandbox del banco, las variables se pasan por `--dart-define` y no van en el repositorio:
+La recarga de producción habla solo con el puente HTTPS (`SUBI_BACKEND_URL`). Las credenciales de Banco Económico no se compilán en el APK.
 
 ```bash
 flutter build apk --release --split-per-abi \
+  --dart-define=SUBI_BACKEND_URL=https://tu-worker.workers.dev \
+  --dart-define=SUBI_APP_KEY=...
+```
+
+El sandbox directo queda para desarrollo local y hay que pedirlo explícitamente:
+
+```bash
+flutter run \
+  --dart-define=BANECO_SANDBOX_DIRECT=true \
   --dart-define=BANECO_USER=... \
   --dart-define=BANECO_PASSWORD=... \
   --dart-define=BANECO_AES_KEY=... \
   --dart-define=BANECO_CUENTA_ABONO=...
 ```
 
-En GitHub Actions se cargan como secrets del repositorio (`BANECO_USER`, `BANECO_PASSWORD`, `BANECO_AES_KEY`, `BANECO_CUENTA_ABONO`). Si no están, la recarga muestra que falta la configuración.
+En GitHub Actions el APK de release usa `SUBI_BACKEND_URL` y `SUBI_APP_KEY`. El puente se despliega desde [backend/cloudflare-worker](backend/cloudflare-worker/README.md). Si no hay backend ni sandbox explícito, la recarga muestra que falta la configuración.
 
 Corridas: https://github.com/danielcrackvz-stack/Fitru/actions/workflows/ci.yml
 
@@ -120,6 +130,7 @@ Las variables están en [.env.example](.env.example). No hay secretos reales en 
 ```bash
 cd packages/kufi_core && dart test
 cd apps/kufi && flutter analyze && flutter test
+cd backend/cloudflare-worker && npm ci && npm run typecheck && npm test
 ```
 
 ## Capturas

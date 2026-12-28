@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:kufi_core/kufi_core.dart';
 import 'package:test/test.dart';
 
@@ -9,6 +12,14 @@ void main() {
       cifrado.descifrar('KJAzqjmwjxIOqVo5J3IH0/7fGmNdzuyszrlqexVSeos='),
       '1234',
     );
+  });
+
+  test('cifrar 1234 con el IV del manual reproduce el vector', () {
+    const llave = '40A318B299F245C2B697176723088629';
+    const vector = 'KJAzqjmwjxIOqVo5J3IH0/7fGmNdzuyszrlqexVSeos=';
+    final bytes = base64Decode(vector);
+    final iv = Uint8List.fromList(bytes.sublist(0, 16));
+    expect(CifradoBaneco(llave).cifrar('1234', iv: iv), vector);
   });
 
   test('cifrar y descifrar vuelve al texto', () {
@@ -26,13 +37,41 @@ void main() {
     expect(tipoDeLinea('1er Anillo Blanco (ATL)'), TipoLinea.micro);
     expect(tipoDeLinea('Trufi Los Piyos Blanco'), TipoLinea.trufi);
     expect(
-      tarifaDeLinea(nombre: '2do Anillo', kilometros: 11, cuando: noche).centavos,
+      tarifaDeLinea(
+        nombre: '2do Anillo',
+        kilometros: 11,
+        cuando: noche,
+      ).centavos,
       350,
     );
-    expect(tarifaDeLinea(nombre: 'Trufi corto', kilometros: 8, cuando: dia).centavos, 450);
-    expect(tarifaDeLinea(nombre: 'Trufi medio', kilometros: 15.86, cuando: dia).centavos, 500);
-    expect(tarifaDeLinea(nombre: 'Trufi largo', kilometros: 18, cuando: dia).centavos, 550);
-    expect(tarifaDeLinea(nombre: 'Trufi muy largo', kilometros: 30, cuando: dia).centavos, 600);
+    expect(
+      tarifaDeLinea(nombre: 'Trufi corto', kilometros: 8, cuando: dia).centavos,
+      450,
+    );
+    expect(
+      tarifaDeLinea(
+        nombre: 'Trufi medio',
+        kilometros: 15.86,
+        cuando: dia,
+      ).centavos,
+      500,
+    );
+    expect(
+      tarifaDeLinea(
+        nombre: 'Trufi largo',
+        kilometros: 18,
+        cuando: dia,
+      ).centavos,
+      550,
+    );
+    expect(
+      tarifaDeLinea(
+        nombre: 'Trufi muy largo',
+        kilometros: 30,
+        cuando: dia,
+      ).centavos,
+      600,
+    );
     final nocturna = tarifaDeLinea(
       nombre: 'Trufi Los Piyos Blanco',
       kilometros: 16.45,
@@ -41,11 +80,19 @@ void main() {
     expect(nocturna.centavos, 650);
     expect(nocturna.esNocturna, isTrue);
     expect(
-      tarifaDeLinea(nombre: 'Trufi Los Piyos Blanco', kilometros: 16.45, cuando: madrugada).esNocturna,
+      tarifaDeLinea(
+        nombre: 'Trufi Los Piyos Blanco',
+        kilometros: 16.45,
+        cuando: madrugada,
+      ).esNocturna,
       isTrue,
     );
     expect(
-      tarifaDeLinea(nombre: 'Trufi Los Piyos Blanco', kilometros: 16.45, cuando: manana).esNocturna,
+      tarifaDeLinea(
+        nombre: 'Trufi Los Piyos Blanco',
+        kilometros: 16.45,
+        cuando: manana,
+      ).esNocturna,
       isFalse,
     );
   });
