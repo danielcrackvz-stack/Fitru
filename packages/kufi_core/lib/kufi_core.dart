@@ -8,6 +8,7 @@ export 'src/pago/anuncio_ble.dart';
 export 'src/pago/anuncio_compacto.dart';
 export 'src/pago/cifrado_baneco.dart';
 export 'src/pago/codigo_qr.dart';
+export 'src/pago/qr_baneco.dart';
 export 'src/pago/firma.dart';
 export 'src/pago/servicio_pagos.dart';
 export 'src/pago/token_pago.dart';

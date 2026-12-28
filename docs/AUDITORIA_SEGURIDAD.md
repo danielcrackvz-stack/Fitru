@@ -37,7 +37,7 @@ La app no guarda usuario, contraseña, llave AES ni cuenta de abono en el códig
 
 El cifrado es AES-256-CBC en el cliente: la llave son 32 caracteres ASCII, el IV de 16 bytes va delante del ciphertext y el conjunto se manda en base64. No se usa el endpoint `/encrypt` del banco, porque ese camino pone la llave en la URL.
 
-Si las variables no están, la recarga no llama al banco y muestra que falta la configuración. La producción debe hablar solo con `SUBI_BACKEND_URL` (`PasarelaBackend`). El acceso directo al sandbox (`PasarelaSandboxDirecta`) es para el prototipo.
+Si las variables no están, la recarga no llama al banco y muestra que falta la configuración. La producción habla solo con `SUBI_BACKEND_URL` (`PasarelaBackend`) y una sesión (`SUBI_APP_KEY` / `SUBI_SESSION_TOKEN`). El acceso directo al sandbox (`PasarelaSandboxDirecta`) exige `BANECO_SANDBOX_DIRECT=true` y queda para desarrollo local. Las credenciales `BANECO_*` viven en el Worker de `backend/cloudflare-worker`.
 
 ## Qué se revisó y ya estaba bien
 

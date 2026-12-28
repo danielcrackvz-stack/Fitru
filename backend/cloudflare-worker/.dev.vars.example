@@ -1,0 +1,8 @@
+# Copiá este archivo a .dev.vars. No pongas secretos reales en el repo.
+BANECO_USER=
+BANECO_PASSWORD=
+BANECO_AES_KEY=
+BANECO_CUENTA_ABONO=
+SUBI_SESSION_SECRET=
+SUBI_APP_KEY=
+ADMIN_TOKEN=
